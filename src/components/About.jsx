@@ -1,22 +1,47 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
 import profileImage from '../assets/profile.jpg';
+import TextScramble from './TextScramble';
+import ScrollRevealText from './ScrollRevealText';
+import SectionTransition from './SectionTransition';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function About() {
+  const sectionRef = useRef(null);
+  const polaroidRef = useRef(null);
+
   useEffect(() => {
     AOS.init({ duration: 1000, once: true });
+
+    // Parallax polaroid on scroll
+    if (polaroidRef.current && sectionRef.current) {
+      gsap.to(polaroidRef.current, {
+        y: -40,
+        rotation: 3,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 1,
+        },
+      });
+    }
   }, []);
 
   return (
-    <section id="about" className="bg-[#ff2a2a] pt-28 pb-44 px-6 md:px-12 w-full relative overflow-hidden font-sans">
+    <section id="about" ref={sectionRef} className="bg-[#ff2a2a] pt-28 pb-44 px-6 md:px-12 w-full relative overflow-hidden font-sans">
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-16 items-start">
         {/* Left Side: Hanging Polaroid Photo */}
         <div className="flex flex-col items-center w-full md:w-[350px] shrink-0 mt-12 md:mt-0">
-          <div data-aos="drop-bounce" className="relative flex justify-center w-full">
+          <div ref={polaroidRef} data-aos="drop-bounce" className="relative flex justify-center w-full">
             {/* The string/wire */}
             <div className="absolute -top-32 left-1/2 w-0.5 h-40 bg-black transform -translate-x-1/2 shadow-inner z-0" />
-            
+
             {/* The clip/clamp */}
             <div className="absolute -top-6 left-1/2 w-6 h-12 bg-gray-300 rounded border border-gray-400 transform -translate-x-1/2 z-10 shadow-[0_2px_10px_rgba(0,0,0,0.3)] flex flex-col items-center pt-1">
               <div className="w-4 h-1 bg-gray-500 rounded-full mb-1" />
@@ -24,7 +49,7 @@ export default function About() {
             </div>
 
             {/* The Polaroid frame */}
-            <div className="bg-gray-950 w-full max-w-[280px] rounded-2xl p-4 shadow-[0_20px_40px_rgba(0,0,0,0.5)] relative z-20 transform -rotate-3 hover:rotate-0 transition-transform duration-500 border border-white/10">
+            <div className="bg-gray-950 w-full max-w-[280px] rounded-2xl p-4 shadow-[0_20px_40px_rgba(0,0,0,0.5)] relative z-20 transform -rotate-3 hover:rotate-0 transition-transform duration-500 border border-white/10 group">
               <div className="absolute -top-3 left-1/2 w-16 h-6 bg-gray-950 rounded-t-xl transform -translate-x-1/2 flex justify-center items-center">
                 <div className="w-8 h-2 bg-white/20 rounded-full shadow-inner" />
               </div>
@@ -32,34 +57,30 @@ export default function About() {
                 <img
                   src={profileImage}
                   alt="Guru Prasath S"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
               </div>
               {/* Polaroid signature caption */}
               <div className="mt-4 text-center text-white/50 font-mono text-xs tracking-wider">
-                GURU PRASATH S // education
+                <TextScramble text="GURU PRASATH S" speed={20} revealDelay={30} />
               </div>
             </div>
           </div>
         </div>
 
         {/* Right Side: Biography and Tech Stack */}
-        <div data-aos="fade-left" data-aos-delay="200" className="flex-1 text-white mt-8 md:mt-0 relative z-20">
+        <SectionTransition direction="right" className="flex-1 text-white mt-8 md:mt-0 relative z-20">
           <h2 className="text-5xl md:text-7xl font-black text-black mb-6 tracking-tighter">
-            Hello!
+            <TextScramble text="Hello!" as="span" speed={20} revealDelay={60} className="hover:text-white transition-colors duration-300" />
           </h2>
-          
-          <p className="text-lg md:text-xl font-bold mb-12 leading-relaxed max-w-3xl text-red-50">
-            Hi, my name is{' '}
-            <span className="text-black bg-white/10 px-2 py-0.5 rounded font-black tracking-wide uppercase">
-              Guru Prasath S
-            </span>
-            , a Cybersecurity student at{' '}
-            <span className="text-black font-extrabold underline decoration-wavy decoration-black underline-offset-4">
-              Easa College of Engineering and Technology
-            </span>
-            . I am a cloud enthusiast with a strong interest in ethical hacking, secure application development, and cloud networks. I continuously explore threat detection, penetration testing, and security best practices to safeguard digital environments.
-          </p>
+
+          <ScrollRevealText
+            text="Hi, my name is Guru Prasath S, a Cybersecurity student at EASA COLLEGE OF ENGINEERING AND TECHNOLOGY. I am a cloud enthusiast with a strong interest in ethical hacking, secure application development, and cloud networks. I continuously explore threat detection, penetration testing, and security best practices to safeguard digital environments."
+            className="text-lg md:text-xl font-bold mb-12 leading-relaxed max-w-3xl text-red-50"
+            stagger={0.03}
+            start="top 80%"
+            end="top 40%"
+          />
 
           {/* SVG Tech Stack Logos */}
           <div className="flex items-center flex-wrap gap-8 md:gap-12 mt-8">
@@ -67,7 +88,7 @@ export default function About() {
             <div
               data-aos="zoom-in"
               data-aos-delay="300"
-              className="w-20 h-20 md:w-24 md:h-24 bg-black/20 hover:bg-black/40 rounded-2xl p-4 flex items-center justify-center transition-all duration-300 hover:scale-110 cursor-pointer shadow-xl border border-white/5 group"
+              className="w-20 h-20 md:w-24 md:h-24 bg-black/20 hover:bg-black/40 rounded-2xl p-4 flex items-center justify-center transition-all duration-300 hover:scale-110 hover:-translate-y-2 cursor-pointer shadow-xl border border-white/5 group"
               title="AWS Cloud Services"
             >
               <svg className="w-full h-full text-white fill-current group-hover:text-amber-500 transition-colors" viewBox="0 0 24 24">
@@ -79,7 +100,7 @@ export default function About() {
             <div
               data-aos="zoom-in"
               data-aos-delay="450"
-              className="w-20 h-20 md:w-24 md:h-24 bg-black/20 hover:bg-black/40 rounded-2xl p-4 flex items-center justify-center transition-all duration-300 hover:scale-110 cursor-pointer shadow-xl border border-white/5 group"
+              className="w-20 h-20 md:w-24 md:h-24 bg-black/20 hover:bg-black/40 rounded-2xl p-4 flex items-center justify-center transition-all duration-300 hover:scale-110 hover:-translate-y-2 cursor-pointer shadow-xl border border-white/5 group"
               title="Firebase Backend Services"
             >
               <svg className="w-full h-full text-white fill-current group-hover:text-orange-500 transition-colors" viewBox="0 0 24 24">
@@ -91,7 +112,7 @@ export default function About() {
             <div
               data-aos="zoom-in"
               data-aos-delay="600"
-              className="w-20 h-20 md:w-24 md:h-24 bg-black/20 hover:bg-black/40 rounded-2xl p-4 flex items-center justify-center transition-all duration-300 hover:scale-110 cursor-pointer shadow-xl border border-white/5 group"
+              className="w-20 h-20 md:w-24 md:h-24 bg-black/20 hover:bg-black/40 rounded-2xl p-4 flex items-center justify-center transition-all duration-300 hover:scale-110 hover:-translate-y-2 cursor-pointer shadow-xl border border-white/5 group"
               title="Python & Linux Shell Automation"
             >
               <svg className="w-full h-full text-white fill-current group-hover:text-cyan-400 transition-colors" viewBox="0 0 24 24">
@@ -99,7 +120,7 @@ export default function About() {
               </svg>
             </div>
           </div>
-        </div>
+        </SectionTransition>
       </div>
 
       {/* Decorative Wave Wave SVG at the bottom */}

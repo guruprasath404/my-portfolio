@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, useScroll, useSpring, useMotionValueEvent } from 'framer-motion';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
+import TextScramble from './TextScramble';
+import ScrollRevealText from './ScrollRevealText';
 
 // Step Card Sub-component
 function StepCard({ number, title, text, className, aosDelay, aosType, pathLength, containerRef }) {
@@ -59,7 +61,7 @@ function StepCard({ number, title, text, className, aosDelay, aosType, pathLengt
             isActive ? 'text-white' : 'text-gray-900'
           }`}
         >
-          {title}
+          <TextScramble text={title} speed={20} revealDelay={40} />
         </h3>
         <p
           className={`text-sm leading-relaxed font-medium transition-colors duration-700 ${
@@ -110,7 +112,12 @@ export default function Services() {
             Workflow & Method
           </div>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-black text-gray-900 leading-[1.1] mb-6 tracking-tight relative">
-            How I secure systems & build cloud networks
+            <TextScramble
+              text="How I secure systems & build cloud networks"
+              as="span"
+              speed={15}
+              revealDelay={30}
+            />
             <svg
               className="absolute -bottom-10 right-10 w-12 h-12 text-gray-800"
               fill="none"
@@ -127,9 +134,13 @@ export default function Services() {
               />
             </svg>
           </h2>
-          <p className="text-gray-500 text-base md:text-lg max-w-sm font-medium leading-relaxed mt-12">
-            I follow a structured, defensive, and highly technical approach to audit, design, and protect cloud infrastructure and backend systems.
-          </p>
+          <ScrollRevealText
+            text="I follow a structured, defensive, and highly technical approach to audit, design, and protect cloud infrastructure and backend systems."
+            className="text-gray-500 text-base md:text-lg max-w-sm font-medium leading-relaxed mt-12"
+            stagger={0.04}
+            start="top 80%"
+            end="top 50%"
+          />
         </div>
 
         {/* Desktop Custom Bezier Drawing Line */}

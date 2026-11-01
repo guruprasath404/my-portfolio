@@ -1,6 +1,10 @@
 import React, { useEffect } from 'react';
 import AOS from 'aos';
 import 'aos/dist/aos.css';
+import TiltCard from './TiltCard';
+import TextScramble from './TextScramble';
+import SectionTransition from './SectionTransition';
+import useMagnetic from '../hooks/useMagnetic';
 
 export default function Projects() {
   useEffect(() => {
@@ -53,29 +57,33 @@ export default function Projects() {
       <div className="absolute bottom-1/3 right-1/4 w-40 h-40 rounded-full bg-cyan-950/20 blur-[100px] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto relative z-10">
-        <div className="flex flex-col items-start gap-4 mb-20 animate-fadeIn" data-aos="fade-up">
-          <div className="inline-block border border-white/20 rounded-full px-5 py-1.5 text-xs text-white/60 font-bold uppercase tracking-widest bg-white/5">
-            Portfolio
+        <SectionTransition direction="up">
+          <div className="flex flex-col items-start gap-4 mb-20 animate-fadeIn">
+            <div className="inline-block border border-white/20 rounded-full px-5 py-1.5 text-xs text-white/60 font-bold uppercase tracking-widest bg-white/5">
+              Portfolio
+            </div>
+            <h2 className="text-4xl md:text-6xl font-black tracking-tight text-white leading-none">
+              <TextScramble text="Featured Projects" as="span" speed={25} revealDelay={50} />
+            </h2>
+            <div className="w-16 h-1 bg-[#ff2a2a] rounded-full mt-2" />
           </div>
-          <h2 className="text-4xl md:text-6xl font-black tracking-tight text-white leading-none">
-            Featured Projects
-          </h2>
-          <div className="w-16 h-1 bg-[#ff2a2a] rounded-full mt-2" />
-        </div>
+        </SectionTransition>
 
         {/* Projects Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {projectList.map((project, idx) => (
-            <div
+            <TiltCard
               key={idx}
-              className="group relative rounded-3xl bg-[#111] border border-white/10 p-8 flex flex-col justify-between h-full transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_20px_55px_rgba(255,42,42,0.15)] hover:border-[#ff2a2a]/30 cursor-default"
+              intensity={12}
+              scale={1.03}
+              className="group relative rounded-3xl bg-[#111] border border-white/10 p-8 flex flex-col justify-between h-full transition-all duration-500 hover:shadow-[0_20px_55px_rgba(255,42,42,0.15)] hover:border-[#ff2a2a]/30 cursor-default"
               data-aos="fade-up"
               data-aos-delay={100 * (idx + 1)}
             >
               <div>
                 {/* Icon & Category Pill */}
                 <div className="flex justify-between items-start mb-6">
-                  <div className="p-3 bg-white/5 rounded-2xl group-hover:bg-[#ff2a2a]/10 transition-colors duration-300">
+                  <div className="p-3 bg-white/5 rounded-2xl group-hover:bg-[#ff2a2a]/10 transition-colors duration-300 group-hover:rotate-12 transform">
                     {project.icon}
                   </div>
                   <span className="text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 text-white/70 group-hover:bg-[#ff2a2a]/20 group-hover:text-white transition-colors duration-300 border border-white/5">
@@ -85,7 +93,7 @@ export default function Projects() {
 
                 {/* Project Info */}
                 <h3 className="text-xl font-bold text-white mb-3 group-hover:text-[#ff2a2a] transition-colors duration-300">
-                  {project.title}
+                  <TextScramble text={project.title} speed={20} revealDelay={30} />
                 </h3>
                 <p className="text-white/60 text-sm leading-relaxed mb-6 font-normal">
                   {project.description}
@@ -98,29 +106,38 @@ export default function Projects() {
                   {project.technologies.map((tech, tIdx) => (
                     <span
                       key={tIdx}
-                      className="text-[10px] font-mono px-2.5 py-1 rounded-md bg-white/5 text-white/80 border border-white/5"
+                      className="text-[10px] font-mono px-2.5 py-1 rounded-md bg-white/5 text-white/80 border border-white/5 hover:bg-[#ff2a2a]/20 hover:border-[#ff2a2a]/30 transition-colors duration-300"
                     >
                       {tech}
                     </span>
                   ))}
                 </div>
 
-                <a
-                  href={project.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-white/80 hover:text-[#ff2a2a] group/link transition-colors cursor-pointer"
-                >
-                  View on GitHub
-                  <svg className="w-4 h-4 transform transition-transform group-hover/link:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                  </svg>
-                </a>
+                <ProjectLink href={project.link} />
               </div>
-            </div>
+            </TiltCard>
           ))}
         </div>
       </div>
     </section>
+  );
+}
+
+function ProjectLink({ href }) {
+  const linkRef = useMagnetic(0.2, 80);
+
+  return (
+    <a
+      ref={linkRef}
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-2 text-sm font-semibold text-white/80 hover:text-[#ff2a2a] group/link transition-colors cursor-pointer"
+    >
+      View on GitHub
+      <svg className="w-4 h-4 transform transition-transform group-hover/link:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+      </svg>
+    </a>
   );
 }
