@@ -84,7 +84,7 @@ export default function Hero() {
             <h1 className="text-white text-4xl md:text-6xl font-black mb-4 tracking-tight leading-[1.1]">
               Hi, I'm <br />
               <TextScramble
-                text="Guru Prasath S"
+                text="Guruprasath"
                 className="text-transparent [-webkit-text-stroke:1.5px_white] hover:[-webkit-text-stroke:1.5px_#ff2a2a] transition-all duration-500"
                 as="span"
                 speed={25}
